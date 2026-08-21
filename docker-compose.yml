@@ -1,0 +1,28 @@
+services:
+  # Tu base de datos (ya la tienes)
+  db:
+    image: postgres:15-alpine
+    restart: always
+    environment:
+      POSTGRES_USER: max_admin
+      POSTGRES_PASSWORD: secret_password
+      POSTGRES_DB: price_monitor
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  # NUEVO: Tu API en Go
+  api:
+    build: 
+      context: ./server     # Le dice a Docker que busque el Dockerfile en la carpeta server
+    ports:
+      - "8080:8080"         # Expone el puerto 8080 a tu PC
+    environment:
+      # Inyectamos la variable. OJO: Cambiamos 'localhost' por 'db'
+      - DATABASE_URL=postgres://max_admin:secret_password@db:5432/price_monitor?sslmode=disable
+    depends_on:
+      - db                  # Obliga a que la base de datos prenda primero
+
+volumes:
+  postgres_data:
